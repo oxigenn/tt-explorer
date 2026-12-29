@@ -1544,13 +1544,20 @@ async function loadNewMatches() {
     if (!d.matches.length) { card.style.display = 'none'; return; }
     card.style.display = '';
     document.getElementById('users-new-list').innerHTML = d.matches.map(m => {
+      // Крупный аватар — тот, кто назван первым в строке (subject),
+      // мелкий — второй участник. Порядок зависит от направления совпадения.
+      const subjectIsTarget = m.list_type === 'followers';
+      const subject = subjectIsTarget ? m.target_unique_id : m.known_user;
+      const other = subjectIsTarget ? m.known_user : m.target_unique_id;
+      const bigAva = subjectIsTarget ? m.target_avatar : m.user_avatar;
+      const smallAva = subjectIsTarget ? m.user_avatar : m.target_avatar;
       const relation = m.list_type === 'following'
         ? '@' + esc(m.known_user) + ' подписан на цель @' + esc(m.target_unique_id)
         : 'цель @' + esc(m.target_unique_id) + ' подписана на @' + esc(m.known_user);
-      return '<div class="user-row clickable" onclick="openUser(\'' + jsArg(m.known_user) + '\')">' +
+      return '<div class="user-row clickable" onclick="openUser(\'' + jsArg(subject) + '\')">' +
         '<div class="avatar-pair">' +
-          '<img class="a1" src="' + esc(m.user_avatar || FALLBACK_AVA) + '" alt="' + esc('@' + m.known_user) + '" title="' + esc('@' + m.known_user) + '" width="32" height="32" loading="lazy">' +
-          '<img class="a2" src="' + esc(m.target_avatar || FALLBACK_AVA) + '" alt="' + esc('цель @' + m.target_unique_id) + '" title="' + esc('цель @' + m.target_unique_id) + '" width="22" height="22" loading="lazy">' +
+          '<img class="a1" src="' + esc(bigAva || FALLBACK_AVA) + '" alt="' + esc('@' + subject) + '" title="' + esc('@' + subject) + '" width="32" height="32" loading="lazy" onclick="event.stopPropagation();openUser(\'' + jsArg(subject) + '\')">' +
+          '<img class="a2" src="' + esc(smallAva || FALLBACK_AVA) + '" alt="' + esc('@' + other) + '" title="' + esc('@' + other) + '" width="22" height="22" loading="lazy" onclick="event.stopPropagation();openUser(\'' + jsArg(other) + '\')">' +
         '</div>' +
         '<div class="grow"><div class="uname">' + relation + '</div>' +
         '<div class="uid">' + fmtDate(m.detected_at) + '</div></div>' +

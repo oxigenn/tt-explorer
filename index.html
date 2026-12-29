@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%2300e676'/%3E%3C/svg%3E">
 <title>TT Explorer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1503,7 +1504,10 @@ async function loadUsers() {
 
     const word = usersFilter === 'all' ? 'всего' : 'найдено';
     document.getElementById('users-count').textContent = d.users.length + ' ' + word + ' · в базе ' + t.all;
-    document.getElementById('users-hint').textContent = t.matches ? (t.matches + ' с совпадениями') : '';
+    const hint = [];
+    if (t.matches) hint.push(t.matches + ' с совпадениями');
+    if (t.all > d.users.length) hint.push('показаны первые ' + d.users.length);
+    document.getElementById('users-hint').textContent = hint.join(' · ');
 
     const list = document.getElementById('users-list');
     if (!d.users.length) {

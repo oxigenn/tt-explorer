@@ -111,9 +111,12 @@ class TT:
             raise RuntimeError("Не нашёл данные профиля — аккаунт приватный/не существует или TikTok поменял вёрстку")
         data = json.loads(m.group(1))
         ud = data["__DEFAULT_SCOPE__"]["webapp.user-detail"]["userInfo"]
-        if ud["statusCode"] != 0:
-            raise RuntimeError(f"TikTok: {ud.get('statusCode')} — приватный или удалённый аккаунт")
-        u = ud["user"]
+        status = ud.get("statusCode", 0)
+        if status != 0:
+            raise RuntimeError(f"TikTok: {status} — приватный или удалённый аккаунт")
+        u = ud.get("user", {})
+        if not u:
+            raise RuntimeError("TikTok не вернул данные пользователя")
         self._uid_cache[u["id"]] = u
         return ud
 

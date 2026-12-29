@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 data.db
 *.db
+
+# local backups and secrets (never commit)
+*.bak-*
+data.db.bak-*
+rae_env.sh

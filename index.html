@@ -35,6 +35,7 @@
   }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  .hidden { display: none !important; }
 
   /* ─── Layout ─── */
   .app { display: flex; min-height: 100vh; }
@@ -71,7 +72,7 @@
     margin-top: 4px;
   }
 
-  .nav { flex: 1; padding: 8px 0; }
+  .nav { flex: 1; padding: 8px 0; overflow-y: auto; }
   .nav-item {
     display: flex; align-items: center; gap: 10px;
     padding: 9px 20px;
@@ -90,10 +91,27 @@
     border-right: 2px solid var(--accent);
   }
   .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto;
+    min-width: 18px; height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--warn);
+    color: #1a1205;
+    font-size: 10px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex; align-items: center; justify-content: center;
+  }
 
   .sidebar-footer {
     padding: 12px 20px;
     border-top: 1px solid var(--border);
+  }
+  .sidebar-footer .me {
+    font-size: 11px; color: var(--text2);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 8px;
+    overflow: hidden; text-overflow: ellipsis;
   }
   .sidebar-footer .status {
     display: flex; align-items: center; gap: 6px;
@@ -111,16 +129,14 @@
     flex: 1;
     margin-left: 220px;
     padding: 32px 40px;
-    max-width: 900px;
+    max-width: 940px;
   }
 
   /* ─── Panels ─── */
   .panel { display: none; }
   .panel.active { display: block; }
 
-  .panel-header {
-    margin-bottom: 24px;
-  }
+  .panel-header { margin-bottom: 24px; }
   .panel-title {
     font-size: 22px; font-weight: 700;
     letter-spacing: -0.03em;
@@ -134,7 +150,7 @@
   /* ─── Search bar ─── */
   .search-bar {
     display: flex; gap: 8px;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
   }
   .search-bar input {
     flex: 1;
@@ -172,6 +188,19 @@
   }
   .btn-ghost:hover { border-color: var(--border-hi); color: var(--text); }
   .btn-danger { background: rgba(255,82,82,.12); color: var(--error); border: 1px solid rgba(255,82,82,.2); }
+  .btn-sm { padding: 5px 10px; font-size: 11px; }
+
+  .mini-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text2);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .mini-btn:hover { color: var(--text); border-color: var(--border-hi); }
 
   /* ─── Cards ─── */
   .card {
@@ -180,6 +209,10 @@
     border-radius: var(--radius);
     padding: 20px;
     margin-bottom: 16px;
+  }
+  .card h3 {
+    font-size: 14px; font-weight: 600;
+    margin-bottom: 12px;
   }
 
   /* ─── Profile ─── */
@@ -198,6 +231,7 @@
     font-size: 18px; font-weight: 700;
     display: flex; align-items: center; gap: 6px;
     letter-spacing: -0.02em;
+    flex-wrap: wrap;
   }
   .verified-badge {
     color: var(--accent);
@@ -211,18 +245,20 @@
   .profile-bio {
     font-size: 13px; color: var(--text2);
     margin-top: 8px;
-    max-width: 380px;
+    max-width: 420px;
   }
   .profile-link {
     margin-top: 8px;
     font-size: 11px;
     font-family: 'JetBrains Mono', monospace;
   }
-  .profile-link a {
-    color: var(--text3);
-    transition: color .12s;
-  }
+  .profile-link a { color: var(--text3); transition: color .12s; }
   .profile-link a:hover { color: var(--accent); }
+
+  .profile-actions {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 16px;
+  }
 
   .stats-row {
     display: flex; gap: 0;
@@ -255,11 +291,17 @@
   /* ─── User list ─── */
   .list-header {
     display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
     margin-bottom: 12px;
+    flex-wrap: wrap;
   }
   .list-count {
     font-size: 11px; color: var(--text3);
     font-family: 'JetBrains Mono', monospace;
+  }
+  .list-section-title {
+    font-size: 13px; font-weight: 600;
+    color: var(--text);
   }
   .user-list { display: flex; flex-direction: column; gap: 2px; }
   .user-row {
@@ -269,22 +311,84 @@
     transition: background .1s;
   }
   .user-row:hover { background: var(--surface2); }
+  .user-row.clickable { cursor: pointer; }
+  .user-row.target {
+    background: rgba(0,230,118,.05);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
   .user-row img {
     width: 32px; height: 32px;
     border-radius: 50%;
     object-fit: cover;
+    flex-shrink: 0;
   }
-  .user-row .uname { font-size: 13px; font-weight: 500; }
+  .user-row .grow { flex: 1; min-width: 0; }
+  .user-row .uname {
+    font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
   .user-row .uid {
     font-size: 11px; color: var(--text3);
     font-family: 'JetBrains Mono', monospace;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .user-row .src {
+    font-size: 10px; color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 1px;
   }
   .user-row .idx {
-    margin-left: auto;
     font-size: 10px; color: var(--text3);
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
   }
+  .row-actions {
+    display: flex; gap: 6px; align-items: center;
+    margin-left: auto;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center;
+    font-size: 9px; font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.04em;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    white-space: nowrap;
+  }
+  .badge-target { color: var(--accent); border-color: rgba(0,230,118,.35); background: var(--accent-dim); }
+  .badge-match { color: #b39dff; border-color: rgba(124,77,255,.35); background: var(--accent2-dim); }
+  .badge-new { color: var(--warn); border-color: rgba(255,171,64,.35); background: rgba(255,171,64,.08); }
+  .badge-err { color: var(--error); border-color: rgba(255,82,82,.3); background: rgba(255,82,82,.06); }
+
+  .match-banner {
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(0,230,118,.25);
+    border-radius: var(--radius);
+    font-size: 12px;
+    color: var(--text);
+  }
+  .match-banner b { color: var(--accent); }
+
+  /* ─── Chips ─── */
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    cursor: pointer;
+  }
+  .chip:hover { color: var(--text); border-color: var(--border-hi); }
+  .chip.active { color: var(--bg); background: var(--accent); border-color: var(--accent); font-weight: 700; }
+  .chip .n { opacity: .7; margin-left: 4px; }
 
   /* ─── Compare ─── */
   .compare-inputs {
@@ -300,7 +404,7 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
-  .field input {
+  .field input, .field select {
     width: 100%;
     padding: 9px 12px;
     background: var(--surface);
@@ -311,7 +415,8 @@
     font-family: 'Inter Tight', sans-serif;
     outline: none;
   }
-  .field input:focus { border-color: var(--accent); }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .field select { appearance: none; }
 
   .compare-result {
     display: grid;
@@ -362,9 +467,8 @@
   }
 
   /* ─── Settings ─── */
-  .settings-section {
-    margin-bottom: 24px;
-  }
+  .settings-section { margin-bottom: 24px; }
+  .settings-section:last-child { margin-bottom: 0; }
   .settings-section h3 {
     font-size: 13px; font-weight: 600;
     color: var(--text2);
@@ -382,6 +486,118 @@
     font-size: 11px;
     font-family: 'JetBrains Mono', monospace;
   }
+  .sched-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .sched-grid .field { margin: 0; }
+  .toggle-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .toggle-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .progress {
+    height: 6px; background: var(--border);
+    border-radius: 3px; overflow: hidden;
+    margin: 10px 0;
+  }
+  .progress > div {
+    height: 100%; background: var(--accent);
+    width: 0; transition: width .3s;
+  }
+  .scan-log {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.6;
+    max-height: 170px;
+    overflow: auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+    white-space: pre-wrap;
+    margin-top: 10px;
+  }
+
+  /* ─── Guide ─── */
+  .guide-step { margin-bottom: 24px; }
+  .guide-step h3 {
+    font-size: 14px; font-weight: 600;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .step-num {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0;
+  }
+  .guide-step p {
+    font-size: 13px; color: var(--text2);
+    margin-bottom: 10px;
+  }
+  .guide-step img {
+    width: 100%;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #fff;
+  }
+  .guide-warning {
+    padding: 12px 14px;
+    background: rgba(255,171,64,.06);
+    border: 1px solid rgba(255,171,64,.2);
+    border-radius: var(--radius);
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 16px;
+  }
+  .guide-warning b { color: var(--warn); }
+
+  /* ─── Invites ─── */
+  .invite-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+    word-break: break-all;
+  }
+  .invite-row {
+    display: flex; gap: 10px; align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .invite-row:last-child { border-bottom: none; }
+  .invite-main { flex: 1; min-width: 240px; }
+  .invite-meta {
+    font-size: 10px; color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 2px;
+  }
+  .table-simple { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .table-simple th {
+    text-align: left;
+    font-size: 10px; font-weight: 600;
+    color: var(--text3);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-simple td {
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-simple tr:last-child td { border-bottom: none; }
 
   /* ─── States ─── */
   .loader {
@@ -430,6 +646,7 @@
   .toast {
     position: fixed;
     bottom: 20px; right: 20px;
+    max-width: 360px;
     padding: 10px 16px;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -451,10 +668,12 @@
     .sidebar-brand { padding: 0 8px 12px; }
     .sidebar-brand .mark span:last-child,
     .sidebar-brand .sub,
-    .nav-item span,
+    .nav-item span:not(.nav-badge),
+    .sidebar-footer .me,
     .sidebar-footer .status span { display: none; }
     .nav-item { padding: 10px 0; justify-content: center; }
     .nav-item.active { border-right: none; }
+    .nav-badge { position: absolute; margin: 0; transform: translate(14px, -14px); }
     .main { margin-left: 56px; padding: 20px 16px; }
     .profile-card { flex-direction: column; align-items: center; text-align: center; }
     .compare-result { grid-template-columns: 1fr; }
@@ -465,12 +684,11 @@
     * { transition: none !important; animation: none !important; }
   }
 
-  /* ─── Focus ─── */
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-  button:focus-visible, input:focus-visible {
+  button:focus-visible, input:focus-visible, select:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
@@ -508,11 +726,39 @@
         </svg>
         <span>Подписчики</span>
       </button>
+      <button class="nav-item" data-panel="users" aria-label="Пользователи">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="5" cy="5" r="2.2"/><circle cx="11.5" cy="5.5" r="1.8"/>
+          <path d="M1 13c0-2.2 1.8-4 4-4s4 1.8 4 4M9.5 13c0-1.7 1.1-3 2.6-3 1.3 0 2.4 1 2.6 2.4"/>
+        </svg>
+        <span>Пользователи</span>
+        <span class="nav-badge hidden" id="nav-users-badge">0</span>
+      </button>
+      <button class="nav-item" data-panel="targets" aria-label="Целевые">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="2.5"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/>
+        </svg>
+        <span>Целевые</span>
+      </button>
       <button class="nav-item" data-panel="compare" aria-label="Сравнение">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <path d="M2 4h12M2 8h8M2 12h10"/>
         </svg>
         <span>Сравнение</span>
+      </button>
+      <button class="nav-item" data-panel="guide" aria-label="Инструкция">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M2.5 2.5h5a1.5 1.5 0 011.5 1.5v9a1.5 1.5 0 00-1.5-1.5h-5z"/>
+          <path d="M13.5 2.5h-2A1.5 1.5 0 0010 4v9a1.5 1.5 0 011.5-1.5h2z"/>
+        </svg>
+        <span>Инструкция</span>
+      </button>
+      <button class="nav-item admin-only hidden" data-panel="invites" aria-label="Приглашения">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M6.2 9.8a2.6 2.6 0 000 3.7l.9.9a2.6 2.6 0 003.7 0l2-2a2.6 2.6 0 000-3.7"/>
+          <path d="M9.8 6.2a2.6 2.6 0 000-3.7l-.9-.9a2.6 2.6 0 00-3.7 0l-2 2a2.6 2.6 0 000 3.7"/>
+        </svg>
+        <span>Приглашения</span>
       </button>
       <button class="nav-item" data-panel="settings" aria-label="Настройки">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -523,6 +769,7 @@
     </div>
 
     <div class="sidebar-footer">
+      <div class="me" id="me-name">…</div>
       <div class="status">
         <span class="status-dot" id="status-dot"></span>
         <span id="status-text">проверка…</span>
@@ -553,6 +800,7 @@
               <div class="profile-name">
                 <span id="p-name"></span>
                 <span class="verified-badge" id="p-verified" style="display:none" aria-label="Верифицирован">&#10003;</span>
+                <span id="p-badges"></span>
               </div>
               <div class="profile-handle" id="p-handle"></div>
               <div class="profile-bio" id="p-bio"></div>
@@ -560,6 +808,12 @@
             </div>
           </div>
           <div class="stats-row" id="p-stats"></div>
+          <div class="profile-actions">
+            <button class="btn btn-accent btn-sm" onclick="checkCurrent()">Проверить на совпадения</button>
+            <button class="btn btn-ghost btn-sm" onclick="fetchCurrent('following')">Выгрузить подписки</button>
+            <button class="btn btn-ghost btn-sm" onclick="fetchCurrent('followers')">Выгрузить подписчиков</button>
+            <button class="btn btn-ghost btn-sm" id="p-add-target" onclick="addTargetAsCurrent()">Сделать целью</button>
+          </div>
         </div>
       </div>
     </div>
@@ -568,7 +822,7 @@
     <div class="panel" id="panel-following">
       <div class="panel-header">
         <h1 class="panel-title">Подписки</h1>
-        <p class="panel-desc">На кого подписан аккаунт</p>
+        <p class="panel-desc">На кого подписан аккаунт · все найденные сохраняются в «Пользователи»</p>
       </div>
       <div class="search-bar">
         <input type="text" id="following-user" placeholder="@username…" autocomplete="off" spellcheck="false" aria-label="Имя пользователя">
@@ -578,8 +832,10 @@
       <div class="loader" id="following-loader"><div class="spinner"></div>Загрузка списка…</div>
       <div class="result" id="following-result">
         <div class="card">
+          <div class="match-banner" id="following-banner" style="display:none"></div>
           <div class="list-header">
             <span class="list-count" id="following-count"></span>
+            <span class="list-count">нажмите на строку — профиль</span>
           </div>
           <div class="user-list" id="following-list" role="list"></div>
         </div>
@@ -590,7 +846,7 @@
     <div class="panel" id="panel-followers">
       <div class="panel-header">
         <h1 class="panel-title">Подписчики</h1>
-        <p class="panel-desc">Кто подписан на аккаунт</p>
+        <p class="panel-desc">Кто подписан на аккаунт · все найденные сохраняются в «Пользователи»</p>
       </div>
       <div class="search-bar">
         <input type="text" id="followers-user" placeholder="@username…" autocomplete="off" spellcheck="false" aria-label="Имя пользователя">
@@ -600,10 +856,73 @@
       <div class="loader" id="followers-loader"><div class="spinner"></div>Загрузка списка…</div>
       <div class="result" id="followers-result">
         <div class="card">
+          <div class="match-banner" id="followers-banner" style="display:none"></div>
           <div class="list-header">
             <span class="list-count" id="followers-count"></span>
+            <span class="list-count">нажмите на строку — профиль</span>
           </div>
           <div class="user-list" id="followers-list" role="list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Users Panel -->
+    <div class="panel" id="panel-users">
+      <div class="panel-header">
+        <h1 class="panel-title">Пользователи</h1>
+        <p class="panel-desc">Все, кто встречался в проверенных списках. Совпадения подсвечены.</p>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="users-search" placeholder="Поиск по @username или имени…" autocomplete="off" spellcheck="false">
+        <button class="btn btn-ghost" onclick="loadUsers()">Найти</button>
+      </div>
+      <div class="chips" id="users-filters">
+        <button class="chip active" data-filter="all" onclick="setUsersFilter('all')">Все <span class="n" id="f-all"></span></button>
+        <button class="chip" data-filter="new" onclick="setUsersFilter('new')">Новые совпадения <span class="n" id="f-new"></span></button>
+        <button class="chip" data-filter="matches" onclick="setUsersFilter('matches')">С совпадениями <span class="n" id="f-matches"></span></button>
+        <button class="chip" data-filter="checked" onclick="setUsersFilter('checked')">Проверенные <span class="n" id="f-checked"></span></button>
+        <button class="chip" data-filter="unchecked" onclick="setUsersFilter('unchecked')">Не проверены <span class="n" id="f-unchecked"></span></button>
+      </div>
+
+      <div class="card" id="users-new-card" style="display:none">
+        <div class="list-header">
+          <span class="list-section-title">Новые совпадения</span>
+          <button class="btn btn-ghost btn-sm" onclick="ackMatches()">Отметить просмотренными</button>
+        </div>
+        <div class="user-list" id="users-new-list"></div>
+      </div>
+
+      <div class="error-box" id="users-error" role="alert" aria-live="polite"></div>
+      <div class="loader" id="users-loader"><div class="spinner"></div>Загрузка базы…</div>
+      <div class="result" id="users-result">
+        <div class="card">
+          <div class="list-header">
+            <span class="list-count" id="users-count"></span>
+            <span class="list-count" id="users-hint"></span>
+          </div>
+          <div class="user-list" id="users-list" role="list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Targets Panel -->
+    <div class="panel" id="panel-targets">
+      <div class="panel-header">
+        <h1 class="panel-title">Целевые</h1>
+        <p class="panel-desc">Кого ищем. Профиль и аватар подтягиваются автоматически.</p>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="target-input" placeholder="@username цели…" autocomplete="off" spellcheck="false">
+        <button class="btn btn-accent" onclick="addTarget()">Добавить цель</button>
+      </div>
+      <div class="error-box" id="targets-error" role="alert" aria-live="polite"></div>
+      <div class="loader" id="targets-loader"><div class="spinner"></div>Загрузка…</div>
+      <div class="result" id="targets-result">
+        <div class="card">
+          <div class="list-header">
+            <span class="list-count" id="targets-count"></span>
+          </div>
+          <div class="user-list" id="targets-list" role="list"></div>
         </div>
       </div>
     </div>
@@ -635,11 +954,107 @@
       </div>
     </div>
 
+    <!-- Guide Panel -->
+    <div class="panel" id="panel-guide">
+      <div class="panel-header">
+        <h1 class="panel-title">Инструкция</h1>
+        <p class="panel-desc">Как получить sessionid TikTok и подключить его</p>
+      </div>
+
+      <div class="card">
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px">
+          <b style="color:var(--text)">sessionid</b> — cookie авторизации TikTok. Через него приложение
+          собирает подписки и подписчиков. Сессия у каждого пользователя своя, база данных тоже
+          независимая — ваши цели и совпадения не пересекаются с другими.
+        </p>
+        <div class="guide-warning">
+          <b>Безопасность.</b> Cookie даёт полный доступ к аккаунту. Не передавайте её никому и
+          используйте отдельный (не основной) аккаунт. Срок жизни сессии — обычно месяцы, но TikTok
+          может разлогинить раньше.
+        </div>
+
+        <div class="guide-step">
+          <h3><span class="step-num">1</span> Войдите в TikTok</h3>
+          <p>Откройте <b>tiktok.com</b> в браузере на компьютере и войдите в аккаунт, с которого будете собирать списки.</p>
+          <img src="/static/guide/step-1.png" alt="Страница TikTok с выполненным входом" loading="lazy">
+        </div>
+
+        <div class="guide-step">
+          <h3><span class="step-num">2</span> Откройте DevTools</h3>
+          <p>Нажмите <b>F12</b> (или <b>Ctrl+Shift+I</b>; на macOS — <b>Cmd+Option+I</b>) и переключитесь на вкладку <b>Application</b>.</p>
+          <img src="/static/guide/step-2.png" alt="DevTools, вкладка Application, Cookies" loading="lazy">
+        </div>
+
+        <div class="guide-step">
+          <h3><span class="step-num">3</span> Скопируйте sessionid</h3>
+          <p>В дереве слева: <b>Storage → Cookies → https://www.tiktok.com</b>. Найдите строку
+          <b>sessionid</b>, нажмите на неё правой кнопкой → <b>Copy → Copy value</b>.
+          Значение — длинная строка из букв и цифр.</p>
+          <img src="/static/guide/step-3.png" alt="Таблица cookies с выделенным sessionid" loading="lazy">
+        </div>
+
+        <div class="guide-step">
+          <h3><span class="step-num">4</span> Сохраните в настройках</h3>
+          <p>Вставьте значение в поле <b>Session ID</b>. Поле <b>ttwid</b> необязательное — если
+          скопируете, списки будут стабильнее.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-accent" onclick="goSessionSettings()">Перейти в настройки</button>
+            <button class="btn btn-ghost" onclick="testSession()">Проверить сессию</button>
+          </div>
+          <div class="list-count" id="session-test" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invites Panel (admin only) -->
+    <div class="panel admin-only hidden" id="panel-invites">
+      <div class="panel-header">
+        <h1 class="panel-title">Приглашения</h1>
+        <p class="panel-desc">Создайте ссылку — новый пользователь получит свою независимую базу</p>
+      </div>
+
+      <div class="card">
+        <div class="sched-grid" style="grid-template-columns:120px 1fr auto">
+          <div class="field">
+            <label for="invite-days">Срок, дней</label>
+            <input type="number" id="invite-days" value="7" min="1" max="365">
+          </div>
+          <div class="field">
+            <label for="invite-note">Заметка</label>
+            <input type="text" id="invite-note" placeholder="Кому приглашение…" maxlength="120">
+          </div>
+          <button class="btn btn-accent" onclick="createInvite()">Создать ссылку</button>
+        </div>
+        <div id="invite-created" class="hidden" style="margin-top:8px">
+          <div class="list-header"><span class="list-count">Ссылка готова — отправьте её:</span>
+            <button class="btn btn-ghost btn-sm" onclick="copyCreatedInvite()">Скопировать</button></div>
+          <div class="invite-link" id="invite-created-link"></div>
+        </div>
+        <div class="error-box" id="invites-error" role="alert" aria-live="polite"></div>
+        <div class="loader" id="invites-loader"><div class="spinner"></div>Загрузка…</div>
+      </div>
+
+      <div class="result" id="invites-result">
+        <div class="card">
+          <h3>Ссылки</h3>
+          <div id="invites-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Пользователи системы</h3>
+          <table class="table-simple">
+            <thead><tr><th>Логин</th><th>Роль</th><th>Целей</th><th>В базе</th><th>Совпадений</th></tr></thead>
+            <tbody id="sys-users"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- Settings Panel -->
     <div class="panel" id="panel-settings">
       <div class="panel-header">
         <h1 class="panel-title">Настройки</h1>
-        <p class="panel-desc">TikTok session и управление кэшем</p>
+        <p class="panel-desc">Ваша TikTok-сессия, сканер и кэш</p>
       </div>
 
       <div class="card">
@@ -657,23 +1072,77 @@
               <input type="password" id="cfg-ttwid" placeholder="ttwid из cookie…" autocomplete="off">
             </div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
+          <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap">
             <button class="btn btn-accent" onclick="saveConfig()">Сохранить</button>
+            <button class="btn btn-ghost" onclick="testSession()">Проверить</button>
             <div class="config-status" id="config-status"></div>
           </div>
         </div>
 
         <div class="settings-section">
+          <h3>Сканер и расписание</h3>
+          <div class="toggle-row">
+            <input type="checkbox" id="sc-enabled">
+            <label for="sc-enabled">Периодически проверять базу и искать новые совпадения</label>
+          </div>
+          <div class="sched-grid">
+            <div class="field">
+              <label for="sc-interval">Интервал, минут</label>
+              <input type="number" id="sc-interval" min="1" max="10080" value="180">
+            </div>
+            <div class="field">
+              <label for="sc-kind">Что проверять</label>
+              <select id="sc-kind">
+                <option value="both">Подписки + подписчики</option>
+                <option value="following">Только подписки</option>
+                <option value="followers">Только подписчики</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sc-scope">Охват</label>
+              <select id="sc-scope">
+                <option value="new">Непроверенные</option>
+                <option value="stale">Самые старые</option>
+                <option value="all">Все</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sc-limit">Пользователей за прогон</label>
+              <input type="number" id="sc-limit" min="1" max="500" value="5">
+            </div>
+            <div class="field">
+              <label for="sc-pages">Страниц на список</label>
+              <input type="number" id="sc-pages" min="1" max="500" value="60">
+            </div>
+            <div class="field">
+              <label for="sc-workers">Воркеров</label>
+              <input type="number" id="sc-workers" min="1" max="4" value="1">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-accent" onclick="saveSchedule()">Сохранить расписание</button>
+            <button class="btn btn-ghost" onclick="runScanNow()">Запустить сейчас</button>
+            <button class="btn btn-danger" onclick="cancelScan()">Остановить</button>
+          </div>
+          <div class="progress"><div id="scan-bar"></div></div>
+          <div class="list-count" id="scan-status">Сканер не запускался</div>
+          <div class="scan-log hidden" id="scan-log"></div>
+        </div>
+
+        <div class="settings-section">
           <h3>Кэш</h3>
-          <div style="display:flex;gap:8px;align-items:center">
-            <button class="btn btn-danger" onclick="clearCache()">Очистить кэш</button>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-danger" onclick="clearCache()">Очистить кэш списков</button>
             <span class="list-count" id="cache-stats"></span>
           </div>
         </div>
 
         <div class="settings-section">
-          <h3>Сессия</h3>
-          <button class="btn btn-ghost" onclick="logout()">Выйти</button>
+          <h3>Аккаунт</h3>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="list-count" id="account-info"></span>
+            <button class="btn btn-ghost" onclick="logout()">Выйти</button>
+          </div>
         </div>
       </div>
     </div>
@@ -684,13 +1153,29 @@
 <div class="toast" id="toast" aria-live="polite"></div>
 
 <script>
+// ─── State ───
+let ME = { username: '', role: 'user' };
+let currentProfile = null;
+let usersFilter = 'all';
+let scanPoll = null;
+let scanWasRunning = false;
+let createdInvite = '';
+
 // ─── Auth check ───
 (async () => {
   try {
     const r = await fetch('/api/login/check');
-    if (r.status === 401) { window.location.href = '/login'; return; }
+    if (!r.ok) { window.location.href = '/login'; return; }
+    const d = await r.json();
+    ME = d.user || ME;
+    document.getElementById('me-name').textContent = ME.username + (ME.role === 'admin' ? ' · админ' : '');
+    document.getElementById('account-info').textContent = ME.username + ' · ' + (ME.role === 'admin' ? 'администратор' : 'пользователь');
+    if (ME.role === 'admin') {
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+    }
   } catch { window.location.href = '/login'; return; }
   loadConfigStatus();
+  pollMatches();
   handleDeepLink();
 })();
 
@@ -699,20 +1184,15 @@ function handleDeepLink() {
   const params = new URLSearchParams(window.location.search);
   const user = params.get('user') || params.get('u');
   const action = params.get('action') || 'profile';
-  if (user) {
-    if (action === 'following') {
-      switchPanel('following');
-      document.getElementById('following-user').value = user;
-      loadList('following');
-    } else if (action === 'followers') {
-      switchPanel('followers');
-      document.getElementById('followers-user').value = user;
-      loadList('followers');
-    } else {
-      switchPanel('profile');
-      document.getElementById('profile-user').value = user;
-      loadProfile();
-    }
+  if (!user) return;
+  if (action === 'following' || action === 'followers') {
+    switchPanel(action);
+    document.getElementById(action + '-user').value = user;
+    loadList(action);
+  } else {
+    switchPanel('profile');
+    document.getElementById('profile-user').value = user;
+    loadProfile(user);
   }
 }
 
@@ -724,6 +1204,10 @@ document.querySelectorAll('.nav-item').forEach(btn => {
 function switchPanel(name) {
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.panel === name));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  if (name === 'users') loadUsers();
+  else if (name === 'targets') loadTargets();
+  else if (name === 'invites' && ME.role === 'admin') loadInvites();
+  else if (name === 'settings') { loadConfigStatus(); loadScanStatus(); }
 }
 
 // ─── Enter key ───
@@ -734,6 +1218,8 @@ document.querySelectorAll('input').forEach(inp => {
     if (panel === 'profile') loadProfile();
     else if (panel === 'compare') loadCompare();
     else if (panel === 'following' || panel === 'followers') loadList(panel);
+    else if (panel === 'targets') addTarget();
+    else if (panel === 'users') loadUsers();
   });
 });
 
@@ -747,10 +1233,29 @@ async function api(endpoint, params) {
   return data;
 }
 
+async function apiPost(endpoint, body) {
+  const r = await fetch('/api/' + endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401) { window.location.href = '/login'; return; }
+  if (!r.ok) throw new Error(data.error || data.message || 'Ошибка');
+  return data;
+}
+
 function fmtNum(n) {
+  n = Number(n) || 0;
   if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
   if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
   return String(n);
+}
+
+function fmtDate(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts * 1000);
+  return d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
 function showLoader(id) {
@@ -773,26 +1278,76 @@ function showResult(id) {
 
 function esc(s) {
   const d = document.createElement('div');
-  d.textContent = s || '';
+  d.textContent = s == null ? '' : String(s);
   return d.innerHTML;
+}
+function jsArg(s) {
+  return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/</g, '');
+}
+
+const FALLBACK_AVA = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23222' width='32' height='32'/%3E%3C/svg%3E";
+
+// ─── User row ───
+function badges(u) {
+  let b = '';
+  if (u.isTarget) b += '<span class="badge badge-target">ЦЕЛЬ</span>';
+  if (u.newMatchCount > 0) b += '<span class="badge badge-new">' + u.newMatchCount + ' нов.</span>';
+  else if (u.matchCount > 0) b += '<span class="badge badge-match">' + u.matchCount + ' совп.</span>';
+  return b;
+}
+
+function userRow(u, opts) {
+  opts = opts || {};
+  const cls = ['user-row'];
+  if (u.isTarget) cls.push('target');
+  if (opts.clickable !== false) cls.push('clickable');
+  const onclick = opts.clickable !== false ? ' onclick="openUser(\'' + jsArg(u.uniqueId) + '\')"' : '';
+  const src = (opts.sources && u.sources && u.sources.length)
+    ? '<div class="src">в списках: ' + u.sources.map(s => '@' + esc(s)).join(', ') + '</div>' : '';
+  const actions = opts.actions || '';
+  const idx = opts.index ? '<span class="idx">#' + opts.index + '</span>' : '';
+  return '<div class="' + cls.join(' ') + '" role="listitem"' + onclick + '>' +
+    '<img src="' + esc(u.avatarUrl || FALLBACK_AVA) + '" alt="" width="32" height="32" loading="lazy">' +
+    '<div class="grow"><div class="uname">' + esc(u.nickname || ('@' + u.uniqueId)) +
+      (u.verified ? ' <span class="verified-badge" style="font-size:11px">&#10003;</span>' : '') +
+      ' ' + badges(u) + '</div>' +
+    '<div class="uid">@' + esc(u.uniqueId) + '</div>' + src + '</div>' +
+    '<div class="row-actions">' + actions + idx + '</div>' +
+  '</div>';
+}
+
+function openUser(uid) {
+  switchPanel('profile');
+  document.getElementById('profile-user').value = uid;
+  loadProfile(uid);
 }
 
 // ─── Profile ───
-async function loadProfile() {
-  const username = document.getElementById('profile-user').value.trim();
+async function loadProfile(uid) {
+  const username = (uid || document.getElementById('profile-user').value).trim();
   if (!username) return;
   showLoader('profile');
   try {
     const d = await api('user', { username });
+    currentProfile = d;
     document.getElementById('p-avatar').src = d.avatarUrl || '';
     document.getElementById('p-avatar').style.display = d.avatarUrl ? '' : 'none';
     document.getElementById('p-name').textContent = d.nickname;
     document.getElementById('p-handle').textContent = '@' + d.uniqueId;
     document.getElementById('p-verified').style.display = d.verified ? '' : 'none';
     document.getElementById('p-bio').textContent = d.signature || '';
-    // Deep link
     const link = window.location.origin + '/?user=' + encodeURIComponent(d.uniqueId);
-    document.getElementById('p-link').innerHTML = '<a href="' + link + '" title="Ссылка для分享">' + link + '</a>';
+    document.getElementById('p-link').innerHTML = '<a href="' + link + '">' + link + '</a>';
+
+    let b = '';
+    if (d.isTarget) b += '<span class="badge badge-target">ЦЕЛЬ</span>';
+    if (d.newMatchCount > 0) b += '<span class="badge badge-new">' + d.newMatchCount + ' новых совпадений</span>';
+    else if (d.matchCount > 0) b += '<span class="badge badge-match">' + d.matchCount + ' совпадений</span>';
+    if (d.inBase && (d.checkedFollowing || d.checkedFollowers)) b += '<span class="badge">в базе</span>';
+    document.getElementById('p-badges').innerHTML = b;
+
+    const addBtn = document.getElementById('p-add-target');
+    addBtn.textContent = d.isTarget ? 'Обновить цель' : 'Сделать целью';
 
     const stats = [
       { n: d.followerCount, l: 'Подписчики' },
@@ -805,6 +1360,33 @@ async function loadProfile() {
     ).join('');
     showResult('profile');
   } catch (e) { showError('profile', e.message); }
+}
+
+function fetchCurrent(type) {
+  if (!currentProfile) { toast('Сначала откройте профиль'); return; }
+  switchPanel(type);
+  document.getElementById(type + '-user').value = currentProfile.uniqueId;
+  loadList(type);
+}
+
+async function checkCurrent() {
+  if (!currentProfile) return;
+  try {
+    const r = await apiPost('users/scan', { unique_id: currentProfile.uniqueId, kind: 'both' });
+    toast(r.message || 'Проверка запущена');
+    pollMatches();
+    loadScanStatus();
+  } catch (e) { toast(e.message); }
+}
+
+async function addTargetAsCurrent() {
+  if (!currentProfile) return;
+  try {
+    const r = await apiPost('targets', { username: currentProfile.uniqueId });
+    toast(r.warning ? r.warning : 'Цель сохранена');
+    loadProfile(currentProfile.uniqueId);
+    pollMatches();
+  } catch (e) { toast(e.message); }
 }
 
 // ─── List (following/followers) ───
@@ -820,22 +1402,181 @@ async function loadList(type) {
     if (d.hasMore) countText += ' (не всё загружено, нажмите ещё раз)';
     if (d._cached) countText += ' (кэш)';
     document.getElementById(type + '-count').textContent = countText;
+
+    const banner = document.getElementById(type + '-banner');
+    if (d.matched && d.matched.length) {
+      banner.style.display = '';
+      banner.innerHTML = '<b>Найдено ' + d.matched.length + ' совпадений с целями:</b> ' +
+        d.matched.slice(0, 20).map(u => '@' + esc(u.uniqueId)).join(', ') +
+        (d.matched.length > 20 ? ' и ещё ' + (d.matched.length - 20) : '');
+    } else {
+      banner.style.display = 'none';
+    }
+
     const list = document.getElementById(type + '-list');
     if (!d.users.length) {
       list.innerHTML = '<div class="empty-state">Список пуст</div>';
     } else {
-      list.innerHTML = d.users.map((u, i) =>
-        '<div class="user-row" role="listitem">' +
-          '<img src="' + (u.avatarUrl || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23222' width='32' height='32'/%3E%3C/svg%3E") + '" alt="" width="32" height="32" loading="lazy">' +
-          '<div><div class="uname">' + esc(u.nickname) + (u.verified ? ' <span class="verified-badge" style="font-size:11px">&#10003;</span>' : '') + '</div>' +
-          '<div class="uid">@' + esc(u.uniqueId) + '</div></div>' +
-          '<div class="idx">#' + (i + 1) + '</div>' +
-        '</div>'
-      ).join('');
+      list.innerHTML = d.users.map((u, i) => userRow(u, { index: i + 1 })).join('');
     }
     showResult(type);
+    if (d.matched && d.matched.length) pollMatches();
   } catch (e) { showError(type, e.message); }
 }
+
+// ─── Targets ───
+async function loadTargets() {
+  showLoader('targets');
+  try {
+    const d = await api('targets');
+    document.getElementById('targets-count').textContent =
+      d.targets.length ? d.targets.length + ' целей' : 'Список пуст — добавьте @username';
+    const list = document.getElementById('targets-list');
+    if (!d.targets.length) {
+      list.innerHTML = '<div class="empty-state">Добавьте цели: их профили и аватары подтянутся автоматически,<br>а совпадения по уже собранной базе найдутся сразу.</div>';
+    } else {
+      list.innerHTML = d.targets.map(t => userRow({
+        uniqueId: t.unique_id, nickname: t.nickname, avatarUrl: t.avatar_url,
+        verified: t.verified, matchCount: t.match_count,
+        isTarget: true,
+      }, {
+        actions: '<button class="mini-btn" onclick="event.stopPropagation();refreshTarget(\'' + jsArg(t.unique_id) + '\')">Обновить</button>' +
+                 '<button class="mini-btn" onclick="event.stopPropagation();removeTarget(\'' + jsArg(t.unique_id) + '\')">Удалить</button>',
+      })).join('');
+    }
+    showResult('targets');
+  } catch (e) { showError('targets', e.message); }
+}
+
+async function addTarget() {
+  const inp = document.getElementById('target-input');
+  const username = inp.value.trim();
+  if (!username) return;
+  showLoader('targets');
+  try {
+    const r = await apiPost('targets', { username });
+    inp.value = '';
+    toast(r.warning ? r.warning : 'Цель добавлена');
+    await loadTargets();
+    pollMatches();
+  } catch (e) { showError('targets', e.message); }
+}
+
+async function removeTarget(uid) {
+  if (!confirm('Удалить цель @' + uid + '? Совпадения по ней тоже удалятся.')) return;
+  try {
+    await apiPost('targets/remove', { unique_id: uid });
+    toast('Цель удалена');
+    loadTargets();
+    pollMatches();
+  } catch (e) { toast(e.message); }
+}
+
+async function refreshTarget(uid) {
+  toast('Обновляю профиль…');
+  try {
+    const r = await apiPost('targets/refresh', { unique_id: uid });
+    toast(r.warning ? r.warning : 'Профиль обновлён');
+    loadTargets();
+  } catch (e) { toast(e.message); }
+}
+
+// ─── Users ───
+function setUsersFilter(f) {
+  usersFilter = f;
+  document.querySelectorAll('#users-filters .chip').forEach(c =>
+    c.classList.toggle('active', c.dataset.filter === f));
+  loadUsers();
+}
+
+async function loadUsers() {
+  const q = document.getElementById('users-search').value.trim();
+  showLoader('users');
+  try {
+    const d = await api('users', { q, filter: usersFilter });
+    const t = d.totals;
+    document.getElementById('f-all').textContent = t.all;
+    document.getElementById('f-new').textContent = t.new;
+    document.getElementById('f-matches').textContent = t.matches;
+    document.getElementById('f-checked').textContent = t.checked;
+    document.getElementById('f-unchecked').textContent = t.all - t.checked;
+
+    const word = usersFilter === 'all' ? 'всего' : 'найдено';
+    document.getElementById('users-count').textContent = d.users.length + ' ' + word + ' · в базе ' + t.all;
+    document.getElementById('users-hint').textContent = t.matches ? (t.matches + ' с совпадениями') : '';
+
+    const list = document.getElementById('users-list');
+    if (!d.users.length) {
+      list.innerHTML = '<div class="empty-state">' + (t.all ? 'Ничего не найдено' :
+        'База пуста. Загрузите подписки или подписчиков любого аккаунта — все найденные сохранятся здесь.') + '</div>';
+    } else {
+      list.innerHTML = d.users.map(u => userRow(u, {
+        sources: true,
+        actions: '<button class="mini-btn" onclick="event.stopPropagation();scanUser(\'' + jsArg(u.unique_id) + '\')">Проверить</button>',
+      })).join('');
+    }
+    showResult('users');
+    loadNewMatches();
+  } catch (e) { showError('users', e.message); }
+}
+
+async function loadNewMatches() {
+  try {
+    const d = await api('matches', { status: 'new', limit: 50 });
+    const card = document.getElementById('users-new-card');
+    if (!d.matches.length) { card.style.display = 'none'; return; }
+    card.style.display = '';
+    document.getElementById('users-new-list').innerHTML = d.matches.map(m => {
+      const relation = m.list_type === 'following'
+        ? '@' + esc(m.known_user) + ' подписан на цель @' + esc(m.target_unique_id)
+        : 'цель @' + esc(m.target_unique_id) + ' подписана на @' + esc(m.known_user);
+      return '<div class="user-row clickable" onclick="openUser(\'' + jsArg(m.known_user) + '\')">' +
+        '<img src="' + esc(m.target_avatar || FALLBACK_AVA) + '" alt="" width="32" height="32">' +
+        '<div class="grow"><div class="uname">' + relation + '</div>' +
+        '<div class="uid">' + fmtDate(m.detected_at) + '</div></div>' +
+        '<div class="row-actions"><span class="badge badge-target">СОВПАДЕНИЕ</span></div></div>';
+    }).join('');
+  } catch {}
+}
+
+async function scanUser(uid) {
+  try {
+    const r = await apiPost('users/scan', { unique_id: uid, kind: 'both' });
+    toast(r.message || 'Проверка запущена');
+    loadScanStatus();
+  } catch (e) { toast(e.message); }
+}
+
+async function ackMatches() {
+  try {
+    await apiPost('matches/ack', {});
+    toast('Совпадения отмечены просмотренными');
+    pollMatches();
+    loadUsers();
+  } catch (e) { toast(e.message); }
+}
+
+// ─── New matches badge ───
+async function pollMatches() {
+  try {
+    const s = await api('matches/summary');
+    const badge = document.getElementById('nav-users-badge');
+    if (s.new > 0) {
+      badge.textContent = s.new > 99 ? '99+' : s.new;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+    const last = Number(localStorage.getItem('ttLastMatchId') || 0);
+    if (last === 0) {
+      localStorage.setItem('ttLastMatchId', String(s.last_id || 0));
+    } else if (s.new > 0 && s.last_id > last) {
+      localStorage.setItem('ttLastMatchId', String(s.last_id));
+      toast('Новые совпадения: ' + s.new + '. Откройте «Пользователи».');
+    }
+  } catch {}
+}
+setInterval(pollMatches, 30000);
 
 // ─── Compare ───
 async function loadCompare() {
@@ -856,7 +1597,7 @@ async function loadCompare() {
   } catch (e) { showError('compare', e.message); }
 }
 
-// ─── Settings ───
+// ─── Settings / session ───
 async function loadConfigStatus() {
   try {
     const cfg = await api('config');
@@ -869,41 +1610,52 @@ async function loadConfigStatus() {
       dot.className = 'status-dot warn';
       txt.textContent = 'нет sessionid';
     }
-    // Fill config status
     const cs = document.getElementById('config-status');
     if (cfg.has_sessionid) {
-      cs.innerHTML = '<span class="status-dot ok"></span> <span style="color:var(--text2)">sessionid: ' + cfg.sessionid_preview + '</span>';
+      cs.innerHTML = '<span class="status-dot ok"></span> <span style="color:var(--text2)">sessionid: ' + esc(cfg.sessionid_preview) + '</span>';
     } else {
       cs.innerHTML = '<span class="status-dot warn"></span> <span style="color:var(--warn)">не задан</span>';
     }
-    // Load stats
     const st = await api('stats');
-    document.getElementById('cache-stats').textContent = st.cachedUsers + ' профилей, ' + st.cachedLists + ' списков в кэше';
+    document.getElementById('cache-stats').textContent =
+      st.cachedUsers + ' профилей, ' + st.cachedLists + ' списков в кэше · база: ' +
+      st.knownUsers + ' польз., ' + st.targets + ' целей, ' + st.matches + ' совпадений';
   } catch {}
+}
+
+function goSessionSettings() {
+  switchPanel('settings');
+  setTimeout(() => document.getElementById('cfg-sessionid').focus(), 50);
 }
 
 async function saveConfig() {
   const sid = document.getElementById('cfg-sessionid').value.trim();
   const ttwid = document.getElementById('cfg-ttwid').value.trim();
   try {
-    const r = await fetch('/api/config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tt_sessionid: sid, tt_ttwid: ttwid }),
-    });
-    if (r.ok) {
-      toast('Сохранено');
-      loadConfigStatus();
-    } else {
-      const d = await r.json();
-      toast(d.error || 'Ошибка');
-    }
-  } catch { toast('Нет связи'); }
+    await apiPost('config', { tt_sessionid: sid, tt_ttwid: ttwid });
+    toast('Сохранено');
+    loadConfigStatus();
+  } catch (e) { toast(e.message); }
+}
+
+async function testSession() {
+  const el = document.getElementById('session-test');
+  if (el) el.textContent = 'Проверяю…';
+  try {
+    const d = await api('session/test');
+    const msg = 'Сессия работает: @' + d.username;
+    if (el) el.textContent = msg;
+    toast(msg);
+    loadConfigStatus();
+  } catch (e) {
+    if (el) el.textContent = 'Ошибка: ' + e.message;
+    toast('Сессия не работает');
+  }
 }
 
 async function clearCache() {
   try {
-    await fetch('/api/cache/clear', { method: 'POST' });
+    await apiPost('cache/clear', {});
     toast('Кэш очищен');
     loadConfigStatus();
   } catch { toast('Ошибка'); }
@@ -917,11 +1669,177 @@ async function logout() {
   } catch { window.location.href = '/login'; }
 }
 
+// ─── Scheduler ───
+async function loadScanStatus() {
+  try {
+    const d = await api('scan/status');
+    fillSchedule(d.schedule);
+    renderScan(d);
+    if (d.running) startScanPoll();
+    else {
+      stopScanPoll();
+      if (scanWasRunning) {
+        scanWasRunning = false;
+        pollMatches();
+        loadConfigStatus();
+      }
+    }
+    scanWasRunning = d.running;
+  } catch {}
+}
+
+function fillSchedule(s) {
+  document.getElementById('sc-enabled').checked = s.scan_enabled === '1';
+  document.getElementById('sc-interval').value = s.scan_interval_min;
+  document.getElementById('sc-kind').value = s.scan_kind;
+  document.getElementById('sc-scope').value = s.scan_scope;
+  document.getElementById('sc-limit').value = s.scan_limit;
+  document.getElementById('sc-pages').value = s.scan_max_pages;
+  document.getElementById('sc-workers').value = s.scan_workers;
+}
+
+function renderScan(d) {
+  const status = document.getElementById('scan-status');
+  const bar = document.getElementById('scan-bar');
+  const logEl = document.getElementById('scan-log');
+  const pct = d.total ? Math.round(100 * d.done / d.total) : 0;
+  bar.style.width = pct + '%';
+  if (d.running) {
+    status.textContent = 'Идёт: ' + d.done + '/' + d.total + ' · найдено ' + d.found +
+      ' · ошибок ' + d.errors + (d.current.length ? ' · сейчас @' + d.current.join(', @') : '');
+  } else if (d.finished_at) {
+    status.textContent = 'Последний прогон: ' + d.done + '/' + d.total + ' · найдено ' + d.found +
+      ' · ошибок ' + d.errors + ' · ' + fmtDate(d.finished_at);
+  } else {
+    status.textContent = 'Сканер не запускался';
+  }
+  if (d.log && d.log.length) {
+    logEl.classList.remove('hidden');
+    logEl.textContent = d.log.join('\n');
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+}
+
+function startScanPoll() {
+  if (scanPoll) return;
+  scanPoll = setInterval(loadScanStatus, 2500);
+}
+function stopScanPoll() {
+  if (scanPoll) { clearInterval(scanPoll); scanPoll = null; }
+}
+
+async function saveSchedule() {
+  try {
+    await apiPost('schedule', {
+      scan_enabled: document.getElementById('sc-enabled').checked ? '1' : '0',
+      scan_interval_min: document.getElementById('sc-interval').value,
+      scan_kind: document.getElementById('sc-kind').value,
+      scan_scope: document.getElementById('sc-scope').value,
+      scan_limit: document.getElementById('sc-limit').value,
+      scan_max_pages: document.getElementById('sc-pages').value,
+      scan_workers: document.getElementById('sc-workers').value,
+    });
+    toast('Расписание сохранено');
+    loadScanStatus();
+  } catch (e) { toast(e.message); }
+}
+
+async function runScanNow() {
+  try {
+    const d = await apiPost('scan/run', {
+      kind: document.getElementById('sc-kind').value,
+      scope: document.getElementById('sc-scope').value,
+      limit: document.getElementById('sc-limit').value,
+      max_pages: document.getElementById('sc-pages').value,
+      workers: document.getElementById('sc-workers').value,
+    });
+    toast(d.message || 'Запущено');
+    loadScanStatus();
+  } catch (e) { toast(e.message); }
+}
+
+async function cancelScan() {
+  try {
+    await apiPost('scan/cancel', {});
+    toast('Останавливаю после текущего пользователя');
+    loadScanStatus();
+  } catch (e) { toast(e.message); }
+}
+
+// ─── Invites (admin) ───
+async function loadInvites() {
+  showLoader('invites');
+  try {
+    const d = await api('invites');
+    const list = document.getElementById('invites-list');
+    if (!d.invites.length) {
+      list.innerHTML = '<div class="empty-state" style="padding:24px">Ссылок пока нет</div>';
+    } else {
+      list.innerHTML = d.invites.map(i => {
+        const url = location.origin + '/register?invite=' + encodeURIComponent(i.token);
+        const badge = i.status === 'active' ? '<span class="badge badge-target">активна</span>' :
+          (i.status === 'used' ? '<span class="badge badge-match">использована</span>' :
+            '<span class="badge badge-err">истекла</span>');
+        const action = i.status === 'active'
+          ? '<button class="mini-btn" onclick="copyInvite(\'' + jsArg(url) + '\')">Копировать</button>' +
+            '<button class="mini-btn" onclick="revokeInvite(\'' + jsArg(i.token) + '\')">Отозвать</button>' : '';
+        return '<div class="invite-row">' +
+          '<div class="invite-main"><div class="invite-link">' + esc(url) + '</div>' +
+          '<div class="invite-meta">' + esc(i.note || 'без заметки') + ' · создана ' + fmtDate(i.created_at) +
+          ' · до ' + fmtDate(i.expires_at) + (i.inviter ? ' · от ' + esc(i.inviter) : '') + '</div></div>' +
+          '<div class="row-actions">' + badge + action + '</div></div>';
+      }).join('');
+    }
+    document.getElementById('sys-users').innerHTML = d.users.map(u =>
+      '<tr><td>' + esc(u.username) + '</td><td>' + (u.role === 'admin' ? 'админ' : 'пользователь') +
+      '</td><td>' + u.targets + '</td><td>' + u.known + '</td><td>' + u.matches + '</td></tr>').join('');
+    showResult('invites');
+  } catch (e) { showError('invites', e.message); }
+}
+
+async function createInvite() {
+  try {
+    const d = await apiPost('invites', {
+      days: document.getElementById('invite-days').value,
+      note: document.getElementById('invite-note').value,
+    });
+    createdInvite = location.origin + '/register?invite=' + encodeURIComponent(d.token);
+    document.getElementById('invite-created-link').textContent = createdInvite;
+    document.getElementById('invite-created').classList.remove('hidden');
+    document.getElementById('invite-note').value = '';
+    toast('Ссылка создана');
+    loadInvites();
+  } catch (e) { toast(e.message); }
+}
+
+function copyCreatedInvite() { copyInvite(createdInvite); }
+function copyInvite(url) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => toast('Ссылка скопирована'), () => fallbackCopy(url));
+  } else fallbackCopy(url);
+}
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('Ссылка скопирована'); } catch { toast(text); }
+  document.body.removeChild(ta);
+}
+
+async function revokeInvite(token) {
+  if (!confirm('Отозвать ссылку? Она перестанет работать.')) return;
+  try {
+    await apiPost('invites/revoke', { token });
+    toast('Ссылка отозвана');
+    loadInvites();
+  } catch (e) { toast(e.message); }
+}
+
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2500);
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 3200);
 }
 </script>
 </body>

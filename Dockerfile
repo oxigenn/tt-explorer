@@ -5,7 +5,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY snippet.py server.py login.html index.html ./
+COPY snippet.py server.py login.html register.html index.html ./
+COPY static ./static
 
 RUN mkdir -p /app/data && chmod 777 /app/data
 

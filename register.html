@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TT Explorer — регистрация по приглашению</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07070a; --surface: #0e0e14; --border: #1a1a26; --text: #e4e4ed;
+    --text2: #6b6b80; --accent: #00e676; --accent-dim: rgba(0,230,118,.08);
+    --error: #ff5252; --radius: 6px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter Tight', system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  body::before {
+    content: ''; position: fixed; top: -40%; left: -20%;
+    width: 80%; height: 80%;
+    background: radial-gradient(ellipse, rgba(0,230,118,.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .wrap { width: 100%; max-width: 360px; padding: 24px; position: relative; }
+  .brand { margin-bottom: 32px; text-align: center; }
+  .brand-mark {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 18px; letter-spacing: -0.02em;
+  }
+  .brand-mark .dot {
+    width: 8px; height: 8px; background: var(--accent);
+    border-radius: 50%; box-shadow: 0 0 12px var(--accent);
+  }
+  .brand-sub {
+    font-size: 12px; color: var(--text2); margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .form-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px 24px;
+  }
+  .invite-note {
+    font-size: 12px; color: var(--text2); margin-bottom: 18px;
+    padding: 10px 12px; background: var(--accent-dim);
+    border: 1px solid rgba(0,230,118,.18); border-radius: var(--radius);
+  }
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block; font-size: 11px; font-weight: 600; color: var(--text2);
+    margin-bottom: 6px; font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .field input {
+    width: 100%; padding: 10px 12px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text);
+    font-size: 14px; font-family: 'Inter Tight', sans-serif;
+    outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+  .field input::placeholder { color: var(--text2); opacity: .6; }
+  .submit-btn {
+    width: 100%; padding: 11px; margin-top: 8px;
+    background: var(--accent); color: var(--bg); border: none;
+    border-radius: var(--radius); font-size: 13px; font-weight: 600;
+    font-family: 'Inter Tight', sans-serif; cursor: pointer;
+    transition: opacity .15s, transform .1s;
+  }
+  .submit-btn:hover { opacity: .9; }
+  .submit-btn:active { transform: scale(.98); }
+  .submit-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .error-msg {
+    display: none; padding: 8px 12px; margin-bottom: 16px;
+    background: rgba(255,82,82,.08); border: 1px solid rgba(255,82,82,.2);
+    border-radius: var(--radius); color: var(--error); font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .error-msg.show { display: block; }
+  .footer-note {
+    text-align: center; margin-top: 24px; font-size: 11px;
+    color: var(--text2); font-family: 'JetBrains Mono', monospace;
+  }
+  .footer-note a { color: var(--text2); }
+  .center { text-align: center; padding: 8px 0; }
+  .big-x { font-size: 26px; color: var(--error); margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="brand">
+    <div class="brand-mark"><span class="dot"></span><span>TT Explorer</span></div>
+    <div class="brand-sub">приглашение</div>
+  </div>
+
+  <div class="form-card">
+    <div class="error-msg" id="error" role="alert" aria-live="polite"></div>
+
+    <div id="loading" class="center" style="color:var(--text2);font-size:12px;font-family:'JetBrains Mono',monospace">Проверяю приглашение…</div>
+
+    <div id="invalid" class="center hidden">
+      <div class="big-x">&#10005;</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px">Ссылка недействительна</div>
+      <div style="font-size:12px;color:var(--text2)">Приглашение использовано, отозвано или истекло.<br>Попросите администратора создать новую ссылку.</div>
+    </div>
+
+    <form id="reg-form" class="hidden" autocomplete="on">
+      <div class="invite-note" id="invite-note"></div>
+      <div class="field">
+        <label for="username">Логин</label>
+        <input type="text" id="username" name="username" placeholder="например, anna" autocomplete="username" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label for="password">Пароль</label>
+        <input type="password" id="password" name="password" placeholder="минимум 6 символов" autocomplete="new-password" required>
+      </div>
+      <div class="field">
+        <label for="password2">Пароль ещё раз</label>
+        <input type="password" id="password2" name="password2" placeholder="повторите пароль" autocomplete="new-password" required>
+      </div>
+      <button type="submit" class="submit-btn" id="submit-btn">Создать аккаунт</button>
+    </form>
+  </div>
+
+  <div class="footer-note">у каждого аккаунта своя база · <a href="/login">вход</a></div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const TOKEN = params.get('invite') || '';
+const errorEl = document.getElementById('error');
+const form = document.getElementById('reg-form');
+const submitBtn = document.getElementById('submit-btn');
+
+function fail(msg) {
+  errorEl.textContent = msg;
+  errorEl.classList.add('show');
+}
+
+(async () => {
+  if (!TOKEN) {
+    document.getElementById('loading').classList.add('hidden');
+    document.getElementById('invalid').classList.remove('hidden');
+    return;
+  }
+  try {
+    const r = await fetch('/api/invite?token=' + encodeURIComponent(TOKEN));
+    const d = await r.json();
+    document.getElementById('loading').classList.add('hidden');
+    if (!r.ok || d.status !== 'active') {
+      document.getElementById('invalid').classList.remove('hidden');
+      return;
+    }
+    const note = document.getElementById('invite-note');
+    const who = d.inviter ? 'Приглашение от ' + d.inviter : 'Приглашение';
+    note.textContent = who + (d.note ? ' · ' + d.note : '');
+    form.classList.remove('hidden');
+    document.getElementById('username').focus();
+  } catch {
+    document.getElementById('loading').classList.add('hidden');
+    document.getElementById('invalid').classList.remove('hidden');
+  }
+})();
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorEl.classList.remove('show');
+  const pw = document.getElementById('password').value;
+  if (pw !== document.getElementById('password2').value) return fail('Пароли не совпадают');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Создаю…';
+  try {
+    const r = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        token: TOKEN,
+        username: document.getElementById('username').value,
+        password: pw,
+      }),
+    });
+    const d = await r.json();
+    if (r.ok && d.token) {
+      document.cookie = `session=${d.token}; path=/; max-age=${7*24*3600}; SameSite=Strict`;
+      window.location.href = '/';
+    } else {
+      fail(d.error || 'Не удалось создать аккаунт');
+    }
+  } catch {
+    fail('Нет связи с сервером');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Создать аккаунт';
+  }
+});
+</script>
+</body>
+</html>

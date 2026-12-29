@@ -70,6 +70,25 @@ let reportedTotal = null, hasMore = true, pagesSeen = 0;
   await page.goto(`https://www.tiktok.com/@${HANDLE}`, { waitUntil: 'load', timeout: 45000 });
   await page.waitForTimeout(2500);
 
+  // Профиль владельца уже в HTML страницы — забираем без отдельного запроса.
+  const owner = await page.evaluate(() => {
+    const el = document.getElementById('__UNIVERSAL_DATA_FOR_REHYDRATION__');
+    if (!el) return null;
+    try {
+      const d = JSON.parse(el.textContent);
+      const info = d.__DEFAULT_SCOPE__ && d.__DEFAULT_SCOPE__['webapp.user-detail'];
+      const ud = info && info.userInfo;
+      const u = ud && ud.user;
+      if (!u || !u.uniqueId) return null;
+      const st = ud.stats || {};
+      return {
+        id: String(u.id || ''), uniqueId: u.uniqueId, nickname: u.nickname || '',
+        signature: u.signature || '', avatarUrl: u.avatarLarger || u.avatarMedium || '',
+        verified: !!u.verified, followerCount: st.followerCount, followingCount: st.followingCount,
+      };
+    } catch { return null; }
+  }).catch(() => null);
+
   try { await page.locator(SEL).first().click({ timeout: 10000 }); log('opened', TYPE, 'modal'); }
   catch (e) { log('open fail', e.message.split('\n')[0]); }
 
@@ -107,7 +126,7 @@ let reportedTotal = null, hasMore = true, pagesSeen = 0;
   const list = Array.from(users.values());
   const result = {
     handle: HANDLE, type: TYPE, scene: Number(SCENE),
-    reportedTotal, hasMore, pagesSeen, count: list.length,
+    owner, reportedTotal, hasMore, pagesSeen, count: list.length,
     users: list,
   };
   await browser.close();

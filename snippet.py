@@ -101,6 +101,12 @@ class TT:
         time.sleep(self.pause)
         return r.json()
 
+    # --- текущий аккаунт по cookie (проверка, что сессия жива) ---
+    def account_info(self):
+        r = self.s.get("https://www.tiktok.com/passport/web/account/info/?aid=1988", timeout=20)
+        r.raise_for_status()
+        return r.json().get("data") or {}
+
     # --- профиль по @username: берём из HTML страницы (без подписи) ---
     def user_by_name(self, username):
         username = username.lstrip("@")

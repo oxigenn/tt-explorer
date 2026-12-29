@@ -1,7 +1,12 @@
 __pycache__
 *.pyc
 data.db
+*.db
+*.bak-*
 .git
 .gitignore
 snippet_run.sh
+rae_env.sh
+pw_mcp_config.json
+tools
 *.md

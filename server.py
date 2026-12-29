@@ -8,8 +8,8 @@ server.py — веб-интерфейс для TikTok unofficial client.
   python3 server.py [порт]          # порт по умолчанию 8080
   или через Docker / docker-compose
 """
-import hashlib, json, os, secrets, sqlite3, sys, time, traceback, uuid
-from http.server import HTTPServer, BaseHTTPRequestHandler
+import hashlib, json, os, secrets, shutil, sqlite3, subprocess, sys, time, traceback, uuid
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,6 +19,10 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 DB_PATH = os.environ.get("DB_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.db"))
 ADMIN_USER = "admin"
 ADMIN_PASS = "OXIgenn123!"
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+LIST_SCRIPT = os.path.join(APP_DIR, "tt_list_fetch.js")
+NODE_BIN = os.environ.get("NODE_BIN") or shutil.which("node") or "node"
+TT_MAX_PAGES = int(os.environ.get("TT_MAX_PAGES", "220"))
 
 # ---------------------------------------------------------------- DB
 def get_db():
@@ -122,13 +126,46 @@ def get_tt():
     ttwid = get_config("tt_ttwid") or ""
     return TT(sid, ttwid, pause=1.2), None
 
+def run_browser_list(username, list_type):
+    """Fetch Following/Followers through a logged-in headless browser.
+
+    TikTok signs /api/user/list/ in JS (X-Dynosaur/X-Gnarly), so a plain HTTP
+    request returns an empty body. tt_list_fetch.js drives a browser that is
+    logged in with the stored session cookie and pages the modal.
+    """
+    sid = get_config("tt_sessionid")
+    if not sid:
+        raise RuntimeError("TikTok sessionid не задан. Откройте Настройки.")
+    ttwid = get_config("tt_ttwid") or ""
+    env = dict(os.environ)
+    env.update({
+        "HANDLE": username.lstrip("@"),
+        "TYPE": "followers" if list_type == "followers" else "following",
+        "MAX_PAGES": str(TT_MAX_PAGES),
+        "TT_SESSIONID": sid,
+        "TT_TTWID": ttwid,
+        "PATH": (os.environ.get("PATH", "") + ":/home/user/.local/bin"),
+    })
+    proc = subprocess.run([NODE_BIN, LIST_SCRIPT], env=env,
+                          capture_output=True, text=True, timeout=900)
+    out = (proc.stdout or "").strip().splitlines()
+    if not out:
+        raise RuntimeError(f"Фетчер не вернул данных: {(proc.stderr or '')[-300:]}")
+    try:
+        data = json.loads(out[-1])
+    except Exception:
+        raise RuntimeError(f"Некорректный ответ фетчера: {out[-1][:300]}")
+    if data.get("error"):
+        raise RuntimeError(data["error"])
+    return data
+
 def fmt_user(u):
     return {
         "id": u.get("id", ""),
         "nickname": u.get("nickname", ""),
         "uniqueId": u.get("uniqueId", ""),
         "signature": u.get("signature", ""),
-        "avatarUrl": u.get("avatarLarger", "") or u.get("avatarMedium", ""),
+        "avatarUrl": u.get("avatarUrl") or u.get("avatarLarger", "") or u.get("avatarMedium", ""),
         "verified": u.get("verified", False),
     }
 
@@ -248,14 +285,15 @@ class Handler(BaseHTTPRequestHandler):
             cached = get_cached_list(cache_key)
             if cached:
                 return self._json(200, {**cached, "_cached": True})
-            tt, err = get_tt()
-            if err:
-                return self._json(500, {"error": err})
-            fn = tt.following if list_type == "following" else tt.followers
-            items = fn(username)
-            users = [fmt_user(u) for u in items]
+            data = run_browser_list(username, list_type)
+            users = [fmt_user(u) for u in data.get("users", [])]
             cache_list(cache_key, users)
-            return self._json(200, {"count": len(users), "users": users})
+            return self._json(200, {
+                "count": len(users),
+                "reportedTotal": data.get("reportedTotal"),
+                "hasMore": data.get("hasMore"),
+                "users": users,
+            })
 
         # --- compare ---
         if path == "/api/compare":
@@ -263,11 +301,19 @@ class Handler(BaseHTTPRequestHandler):
             b = qs.get("b", [""])[0].lstrip("@").strip()
             if not a or not b:
                 return self._json(400, {"error": "Укажите двух пользователей"})
-            tt, err = get_tt()
-            if err:
-                return self._json(500, {"error": err})
-            ids_a = tt.following_ids(a)
-            ids_b = tt.following_ids(b)
+
+            def following_ids(name):
+                key = f"following:{name}"
+                cached = get_cached_list(key)
+                if cached:
+                    return {str(u.get("id")) for u in cached["users"]}
+                data = run_browser_list(name, "following")
+                users = [fmt_user(u) for u in data.get("users", [])]
+                cache_list(key, users)
+                return {str(u.get("id")) for u in users}
+
+            ids_a = following_ids(a)
+            ids_b = following_ids(b)
             return self._json(200, {
                 "userA": a, "userB": b,
                 "countA": len(ids_a), "countB": len(ids_b),
@@ -347,4 +393,4 @@ if __name__ == "__main__":
     ensure_admin()
     print(f"TikTok Explorer: http://localhost:{PORT}")
     print(f"Логин: {ADMIN_USER}")
-    HTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

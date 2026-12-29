@@ -814,7 +814,12 @@ async function loadList(type) {
   showLoader(type);
   try {
     const d = await api(type, { username });
-    document.getElementById(type + '-count').textContent = d.count + ' ' + (type === 'following' ? 'подписок' : 'подписчиков') + (d._cached ? ' (кэш)' : '');
+    const word = type === 'following' ? 'подписок' : 'подписчиков';
+    let countText = d.count + ' ' + word;
+    if (d.reportedTotal && d.reportedTotal !== d.count) countText += ' из ' + d.reportedTotal;
+    if (d.hasMore) countText += ' (не всё загружено, нажмите ещё раз)';
+    if (d._cached) countText += ' (кэш)';
+    document.getElementById(type + '-count').textContent = countText;
     const list = document.getElementById(type + '-list');
     if (!d.users.length) {
       list.innerHTML = '<div class="empty-state">Список пуст</div>';

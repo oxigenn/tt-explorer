@@ -1,0 +1,12 @@
+{
+    "browser": {
+        "browserName": "chromium",
+        "launchOptions": {
+            "executablePath": "/home/user/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome",
+            "args": ["--no-sandbox", "--disable-dev-shm-usage"],
+            "proxy": {
+                "server": "http://127.0.0.1:17890"
+            }
+        }
+    }
+}

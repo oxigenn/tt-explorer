@@ -5,10 +5,36 @@
 // env: HANDLE, TYPE (following|followers), MAX_PAGES, SID_FILE or TT_SESSIONID,
 //      TTWID_FILE or TT_TTWID. Prints one JSON object on stdout.
 const fs = require('fs');
-const { chromium } = require('/home/user/.reverse-api/node/rae-playwright-mcp@0.0.9/node_modules/playwright-core');
 
-const EXE = '/home/user/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome';
-const PROXY = { server: 'http://127.0.0.1:17890' };
+// Портативная загрузка playwright: локальный node_modules (Docker),
+// глобальный пакет или путь из reverse-api на сервере.
+function loadPlaywright() {
+  const tries = [];
+  if (process.env.PLAYWRIGHT_MODULE) tries.push(process.env.PLAYWRIGHT_MODULE);
+  tries.push('playwright-core', 'playwright',
+    '/home/user/.reverse-api/node/rae-playwright-mcp@0.0.9/node_modules/playwright-core');
+  for (const m of tries) {
+    try { return require(m); } catch (e) { /* next */ }
+  }
+  throw new Error('playwright-core не найден');
+}
+const { chromium } = loadPlaywright();
+
+function findChrome() {
+  const candidates = [
+    process.env.TT_CHROME,
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/home/user/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome',
+  ].filter(Boolean);
+  for (const p of candidates) {
+    try { if (fs.existsSync(p)) return p; } catch (e) { /* next */ }
+  }
+  return null; // пусть playwright возьмёт свой установленный браузер
+}
+
+const EXE = findChrome();
+const PROXY = process.env.TT_PROXY ? { server: process.env.TT_PROXY } : null;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 const HANDLE = (process.env.HANDLE || '').replace(/^@/, '').trim();
@@ -33,8 +59,14 @@ const users = new Map();
 let reportedTotal = null, hasMore = true, pagesSeen = 0;
 
 (async () => {
-  const browser = await chromium.launch({ headless: true, executablePath: EXE, proxy: PROXY,
-    args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const launchOpts = {
+    headless: true,
+    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  };
+  if (EXE) launchOpts.executablePath = EXE;
+  if (PROXY) launchOpts.proxy = PROXY;
+  log('chrome', EXE || '(playwright bundled)', 'proxy', PROXY ? PROXY.server : 'none');
+  const browser = await chromium.launch(launchOpts);
   const ctx = await browser.newContext({ userAgent: UA, viewport: { width: 1280, height: 900 }, locale: 'en-US' });
   const cookies = [{ name: 'sessionid', value: SID, domain: '.tiktok.com', path: '/', httpOnly: true, secure: true, sameSite: 'Lax' }];
   if (TTWID) cookies.push({ name: 'ttwid', value: TTWID, domain: '.tiktok.com', path: '/', httpOnly: true, secure: true, sameSite: 'Lax' });

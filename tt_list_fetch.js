@@ -85,7 +85,7 @@ let reportedTotal = null, hasMore = true, pagesSeen = 0;
     if (b.hasMore === false) hasMore = false;
     for (const it of (b.userList || [])) {
       const u = it.user || it;
-      if (!u.id || users.has(u.id)) continue;
+      if (!u.id || !u.uniqueId || users.has(u.id)) continue;
       users.set(u.id, {
         id: String(u.id),
         uniqueId: u.uniqueId || '',

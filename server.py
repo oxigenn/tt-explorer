@@ -328,13 +328,18 @@ def run_browser_list(owner_id, username, list_type, max_pages=None):
     })
     proc = subprocess.run([NODE_BIN, LIST_SCRIPT], env=env,
                           capture_output=True, text=True, timeout=1200)
-    out = (proc.stdout or "").strip().splitlines()
-    if not out:
+    # Не используем splitlines(): bio/никнейм могут содержать U+2028/U+2029,
+    # и Python режет по ним валидный JSON.
+    raw = (proc.stdout or "").strip()
+    if not raw:
         raise RuntimeError(f"Фетчер не вернул данных: {(proc.stderr or '')[-300:]}")
     try:
-        data = json.loads(out[-1])
+        data = json.loads(raw)
     except Exception:
-        raise RuntimeError(f"Некорректный ответ фетчера: {out[-1][:300]}")
+        try:
+            data = json.loads(raw.rsplit("\n", 1)[-1].strip())
+        except Exception:
+            raise RuntimeError(f"Некорректный ответ фетчера: {raw[-300:]}")
     if data.get("error"):
         raise RuntimeError(data["error"])
     return data

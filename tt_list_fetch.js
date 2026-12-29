@@ -162,5 +162,9 @@ let reportedTotal = null, hasMore = true, pagesSeen = 0;
     users: list,
   };
   await browser.close();
-  console.log(JSON.stringify(result));
+  // U+2028/U+2029 допустимы в JSON, но многие парсеры считают их переводом строки.
+  const payload = JSON.stringify(result)
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+  console.log(payload);
 })().catch(e => { console.log(JSON.stringify({ error: e.message })); process.exit(1); });

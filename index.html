@@ -829,6 +829,13 @@
             <button class="btn btn-ghost btn-sm" id="p-add-target" onclick="addTargetAsCurrent()">Сделать целью</button>
           </div>
         </div>
+        <div class="card" id="p-matches-card" style="display:none">
+          <div class="list-header">
+            <span class="list-section-title">Совпадения</span>
+            <span class="list-count" id="p-matches-count"></span>
+          </div>
+          <div class="user-list" id="p-matches-list"></div>
+        </div>
       </div>
     </div>
 
@@ -972,7 +979,56 @@
     <div class="panel" id="panel-guide">
       <div class="panel-header">
         <h1 class="panel-title">Инструкция</h1>
-        <p class="panel-desc">Как получить sessionid TikTok и подключить его</p>
+        <p class="panel-desc">Как пользоваться сервисом и получить sessionid TikTok</p>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:14px">Как пользоваться сервисом</h3>
+
+        <div class="guide-step">
+          <h3><span class="step-num">1</span> Добавьте цели</h3>
+          <p>Вкладка <b>«Целевые»</b> → введите <b>@username</b> → «Добавить цель». Профиль и аватар
+          подтянутся автоматически, а совпадения по уже собранной базе появятся сразу.</p>
+        </div>
+
+        <div class="guide-step">
+          <h3><span class="step-num">2</span> Загрузите подписки или подписчиков</h3>
+          <p>Откройте <b>«Подписки»</b> или <b>«Подписчики»</b>, введите @аккаунт и нажмите «Загрузить».
+          Все найденные сохраняются во вкладке <b>«Пользователи»</b>. Строки с целями подсвечиваются
+          зелёным с бейджем <b>ЦЕЛЬ</b>, а сверху появляется баннер с числом совпадений.</p>
+        </div>
+
+        <div class="guide-step">
+          <h3><span class="step-num">3</span> Смотрите совпадения</h3>
+          <p>Вкладка <b>«Пользователи»</b>: карточка «Новые совпадения» показывает, кто на кого подписан;
+          ниже — вся база с фильтрами. Счётчик на пункте меню — это непросмотренные совпадения;
+          кнопка «Отметить просмотренными» их сбрасывает.</p>
+        </div>
+
+        <div class="guide-step">
+          <h3><span class="step-num">4</span> Открывайте профиль</h3>
+          <p>Клик по любой строке открывает профиль. Блок <b>«Совпадения»</b> на нём показывается сразу,
+          вместе с кнопками «Проверить на совпадения», «Выгрузить подписки/подписчиков» и
+          «Сделать целью». Клик по аватару в совпадении открывает профиль этого участника.</p>
+        </div>
+
+        <div class="guide-step">
+          <h3><span class="step-num">5</span> Включите автопроверку</h3>
+          <p>В <b>«Настройках»</b> → «Сканер и расписание»: включите расписание, задайте интервал,
+          что проверять (подписки/подписчики), охват и число воркеров. «Запустить сейчас» — разовый
+          прогон, прогресс и лог отображаются ниже.</p>
+        </div>
+
+        <div class="guide-step">
+          <h3><span class="step-num">6</span> Пригласите коллег (админ)</h3>
+          <p>Раздел <b>«Приглашения»</b>: создайте ссылку и отправьте её. Новый пользователь
+          зарегистрируется и получит <b>свою независимую базу</b> и свою TikTok-сессию.</p>
+        </div>
+
+        <p class="list-count" style="margin-top:6px">
+          Большие списки (тысячи подписчиков) грузятся несколько минут — это нормально.
+          Повторный запрос в течение 2 часов отдаётся из кэша.
+        </p>
       </div>
 
       <div class="card">
@@ -1341,6 +1397,7 @@ async function loadProfile(uid) {
   const username = (uid || document.getElementById('profile-user').value).trim();
   if (!username) return;
   showLoader('profile');
+  document.getElementById('p-matches-card').style.display = 'none';
   try {
     const d = await api('user', { username });
     currentProfile = d;
@@ -1373,7 +1430,26 @@ async function loadProfile(uid) {
       '<div class="stat-cell"><div class="stat-num">' + fmtNum(s.n) + '</div><div class="stat-label">' + s.l + '</div></div>'
     ).join('');
     showResult('profile');
+    loadProfileMatches(d.uniqueId);
   } catch (e) { showError('profile', e.message); }
+}
+
+async function loadProfileMatches(uid) {
+  const card = document.getElementById('p-matches-card');
+  const list = document.getElementById('p-matches-list');
+  card.style.display = '';
+  document.getElementById('p-matches-count').textContent = '';
+  list.innerHTML = '<div class="empty-state" style="padding:18px">Загрузка совпадений…</div>';
+  try {
+    const d = await api('matches', { user: uid, limit: 100 });
+    document.getElementById('p-matches-count').textContent =
+      d.matches.length ? d.matches.length + ' шт.' : '';
+    list.innerHTML = d.matches.length
+      ? d.matches.map(matchRowHtml).join('')
+      : '<div class="empty-state" style="padding:18px">Совпадений не найдено</div>';
+  } catch (e) {
+    list.innerHTML = '<div class="empty-state" style="padding:18px">' + esc(e.message) + '</div>';
+  }
 }
 
 function fetchCurrent(type) {
@@ -1537,32 +1613,34 @@ async function loadUsers() {
   } catch (e) { showError('users', e.message); }
 }
 
+// Строка совпадения: крупный аватар — тот, кто назван первым в тексте,
+// мелкий — второй участник; клик по аватару открывает его профиль.
+function matchRowHtml(m) {
+  const subjectIsTarget = m.list_type === 'followers';
+  const subject = subjectIsTarget ? m.target_unique_id : m.known_user;
+  const other = subjectIsTarget ? m.known_user : m.target_unique_id;
+  const bigAva = subjectIsTarget ? m.target_avatar : m.user_avatar;
+  const smallAva = subjectIsTarget ? m.user_avatar : m.target_avatar;
+  const relation = m.list_type === 'following'
+    ? '@' + esc(m.known_user) + ' подписан на цель @' + esc(m.target_unique_id)
+    : 'цель @' + esc(m.target_unique_id) + ' подписана на @' + esc(m.known_user);
+  return '<div class="user-row clickable" onclick="openUser(\'' + jsArg(subject) + '\')">' +
+    '<div class="avatar-pair">' +
+      '<img class="a1" src="' + esc(bigAva || FALLBACK_AVA) + '" alt="' + esc('@' + subject) + '" title="' + esc('@' + subject) + '" width="32" height="32" loading="lazy" onclick="event.stopPropagation();openUser(\'' + jsArg(subject) + '\')">' +
+      '<img class="a2" src="' + esc(smallAva || FALLBACK_AVA) + '" alt="' + esc('@' + other) + '" title="' + esc('@' + other) + '" width="22" height="22" loading="lazy" onclick="event.stopPropagation();openUser(\'' + jsArg(other) + '\')">' +
+    '</div>' +
+    '<div class="grow"><div class="uname">' + relation + '</div>' +
+    '<div class="uid">' + fmtDate(m.detected_at) + '</div></div>' +
+    '<div class="row-actions"><span class="badge badge-target">СОВПАДЕНИЕ</span></div></div>';
+}
+
 async function loadNewMatches() {
   try {
     const d = await api('matches', { status: 'new', limit: 50 });
     const card = document.getElementById('users-new-card');
     if (!d.matches.length) { card.style.display = 'none'; return; }
     card.style.display = '';
-    document.getElementById('users-new-list').innerHTML = d.matches.map(m => {
-      // Крупный аватар — тот, кто назван первым в строке (subject),
-      // мелкий — второй участник. Порядок зависит от направления совпадения.
-      const subjectIsTarget = m.list_type === 'followers';
-      const subject = subjectIsTarget ? m.target_unique_id : m.known_user;
-      const other = subjectIsTarget ? m.known_user : m.target_unique_id;
-      const bigAva = subjectIsTarget ? m.target_avatar : m.user_avatar;
-      const smallAva = subjectIsTarget ? m.user_avatar : m.target_avatar;
-      const relation = m.list_type === 'following'
-        ? '@' + esc(m.known_user) + ' подписан на цель @' + esc(m.target_unique_id)
-        : 'цель @' + esc(m.target_unique_id) + ' подписана на @' + esc(m.known_user);
-      return '<div class="user-row clickable" onclick="openUser(\'' + jsArg(subject) + '\')">' +
-        '<div class="avatar-pair">' +
-          '<img class="a1" src="' + esc(bigAva || FALLBACK_AVA) + '" alt="' + esc('@' + subject) + '" title="' + esc('@' + subject) + '" width="32" height="32" loading="lazy" onclick="event.stopPropagation();openUser(\'' + jsArg(subject) + '\')">' +
-          '<img class="a2" src="' + esc(smallAva || FALLBACK_AVA) + '" alt="' + esc('@' + other) + '" title="' + esc('@' + other) + '" width="22" height="22" loading="lazy" onclick="event.stopPropagation();openUser(\'' + jsArg(other) + '\')">' +
-        '</div>' +
-        '<div class="grow"><div class="uname">' + relation + '</div>' +
-        '<div class="uid">' + fmtDate(m.detected_at) + '</div></div>' +
-        '<div class="row-actions"><span class="badge badge-target">СОВПАДЕНИЕ</span></div></div>';
-    }).join('');
+    document.getElementById('users-new-list').innerHTML = d.matches.map(matchRowHtml).join('');
   } catch {}
 }
 

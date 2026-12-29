@@ -838,12 +838,15 @@ def users_list(owner_id, q, filt, limit=500):
     return rows, totals
 
 
-def matches_list(owner_id, status=None, limit=200):
+def matches_list(owner_id, status=None, limit=200, user=None):
     conn = get_db()
     where, args = ["m.owner_id=?"], [owner_id]
     if status:
         where.append("m.status=?")
         args.append(status)
+    if user:
+        where.append("(m.known_user=? OR m.target_unique_id=?)")
+        args += [user, user]
     rows = [dict(r) for r in conn.execute(f"""
         SELECT m.*, k.nickname AS user_nickname, k.avatar_url AS user_avatar,
                t.nickname AS target_nickname, t.avatar_url AS target_avatar
@@ -1170,11 +1173,12 @@ class Handler(BaseHTTPRequestHandler):
         # --- matches ---
         if path == "/api/matches":
             status = qs.get("status", [""])[0] or None
+            user = norm(qs.get("user", [""])[0]) or None
             try:
                 limit = max(1, min(500, int(qs.get("limit", ["200"])[0])))
             except Exception:
                 limit = 200
-            return self._json(200, {"matches": matches_list(owner_id, status, limit),
+            return self._json(200, {"matches": matches_list(owner_id, status, limit, user),
                                     "summary": matches_summary(owner_id)})
         if path == "/api/matches/summary":
             return self._json(200, matches_summary(owner_id))
